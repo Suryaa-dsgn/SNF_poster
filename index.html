@@ -3,8 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quickflows.ai — AI-Powered Operations for Skilled Nursing Facilities</title>
+  <title>Quickflows.ai — AI-Powered Operational Intelligence for Skilled Nursing Facilities</title>
+
+  <!-- Preload main poster only — sub-posters load on demand -->
+  <link rel="preload" as="image" href="images/main-poster.webp" />
+
   <style>
+
+    /* ── RESET ── */
     *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
@@ -157,7 +163,7 @@
       background: rgba(255, 255, 255, 0.16);
     }
 
-    /* ── MODAL POSTER ── */
+    /* ── MODAL POSTER WRAP ── */
 
     .modal-poster-wrap {
       position: relative;
@@ -166,6 +172,29 @@
       overflow: hidden;
       background: #080814;
       box-shadow: 0 0 0 0.5px rgba(124, 58, 237, 0.3);
+      min-height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Loading spinner — shown via ::after while .loading is active */
+    .modal-poster-wrap.loading::after {
+      content: '';
+      width: 36px;
+      height: 36px;
+      border: 3px solid rgba(124, 58, 237, 0.2);
+      border-top-color: #7c3aed;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    .modal-poster-wrap.loading .modal-poster-img {
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
 
     .modal-poster-img {
@@ -173,6 +202,8 @@
       width: 100%;
       height: auto;
     }
+
+    /* ── MODAL SUB-POSTER CTA ZONE ── */
 
     .modal-cta-zone {
       position: absolute;
@@ -184,6 +215,7 @@
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
     }
+
   </style>
 </head>
 <body>
@@ -191,12 +223,12 @@
   <!-- MAIN POSTER -->
   <div class="poster-container">
     <img
-      src="images/main-poster.png"
+      src="images/main-poster.webp"
       alt="Quickflows.ai — AI-Powered Operational Intelligence for Skilled Nursing Facilities"
       class="poster-img"
     />
 
-    <!-- ROW 1 CARD ZONES -->
+    <!-- ROW 1 CARD ZONES — calibrated percentages, do not change -->
     <div class="zone" data-poster="intake"
       role="button" tabindex="0"
       aria-label="Open Intelligent Patient Intake and Referral"
@@ -215,7 +247,7 @@
       style="top:33.5%; left:67%; width:31.5%; height:18.5%;">
     </div>
 
-    <!-- ROW 2 CARD ZONES -->
+    <!-- ROW 2 CARD ZONES — calibrated percentages, do not change -->
     <div class="zone" data-poster="revenue"
       role="button" tabindex="0"
       aria-label="Open Revenue Cycle and Resident Assessment Documentation"
@@ -234,7 +266,7 @@
       style="top:54%; left:67%; width:31.5%; height:20%;">
     </div>
 
-    <!-- DEMO CTA ZONE -->
+    <!-- DEMO CTA ZONE — calibrated to purple button pixels -->
     <a class="zone demo-zone"
       href="mailto:K.mcdonnell@quickflows.ai?subject=SNF%20Demo%20Request%20%E2%80%94%20Quickflows.ai"
       aria-label="Schedule a demo — opens email"
@@ -251,8 +283,9 @@
         <button class="btn-close" onclick="closeModal()" aria-label="Close">✕</button>
       </div>
 
-      <div class="modal-poster-wrap">
+      <div class="modal-poster-wrap" id="poster-wrap">
         <img src="" alt="" class="modal-poster-img" id="modal-img" />
+        <!-- CTA overlay on sub-poster — same mailto link -->
         <a class="modal-cta-zone"
           href="mailto:K.mcdonnell@quickflows.ai?subject=SNF%20Demo%20Request%20%E2%80%94%20Quickflows.ai"
           aria-label="Schedule a demo — opens email">
@@ -263,22 +296,36 @@
   </div>
 
   <script>
+
     const POSTERS = {
-      'intake':        { src: 'images/intake.png',        alt: 'Intelligent Patient Intake & Referral' },
-      'staffing':      { src: 'images/staffing.png',      alt: 'Workforce & Staffing Intelligence' },
-      'auth':          { src: 'images/auth.png',           alt: 'Prior Authorization & Insurance Verification' },
-      'revenue':       { src: 'images/revenue.png',        alt: 'Revenue Cycle & Resident Assessment Documentation' },
-      'readmission':   { src: 'images/readmission.png',    alt: 'Readmission Risk & Care Transition' },
-      'communication': { src: 'images/communication.png',  alt: 'Family & Patient Communication Automation' },
+      'intake':        { src: 'images/intake.webp',        alt: 'Intelligent Patient Intake & Referral' },
+      'staffing':      { src: 'images/staffing.webp',      alt: 'Workforce & Staffing Intelligence' },
+      'auth':          { src: 'images/auth.webp',          alt: 'Prior Authorization & Insurance Verification' },
+      'revenue':       { src: 'images/revenue.webp',       alt: 'Revenue Cycle & Resident Assessment Documentation' },
+      'readmission':   { src: 'images/readmission.webp',   alt: 'Readmission Risk & Care Transition' },
+      'communication': { src: 'images/communication.webp', alt: 'Family & Patient Communication Automation' },
     };
 
-    const modal    = document.getElementById('modal');
-    const modalImg = document.getElementById('modal-img');
-    const modalBox = document.getElementById('modal-box');
+    const modal      = document.getElementById('modal');
+    const modalImg   = document.getElementById('modal-img');
+    const modalBox   = document.getElementById('modal-box');
+    const posterWrap = document.getElementById('poster-wrap');
 
     function openModal(id) {
       const p = POSTERS[id];
       if (!p) return;
+
+      // Show spinner immediately
+      posterWrap.classList.add('loading');
+
+      modalImg.onload = () => {
+        posterWrap.classList.remove('loading');
+      };
+
+      modalImg.onerror = () => {
+        posterWrap.classList.remove('loading');
+      };
+
       modalImg.src = p.src;
       modalImg.alt = p.alt;
       modal.classList.add('open');
@@ -291,7 +338,10 @@
       modal.classList.remove('open');
       modal.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
-      setTimeout(() => { modalImg.src = ''; }, 280);
+      setTimeout(() => {
+        modalImg.src = '';
+        posterWrap.classList.remove('loading');
+      }, 280);
     }
 
     // Zone clicks + keyboard support
@@ -314,6 +364,7 @@
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
     });
+
   </script>
 </body>
 </html>
